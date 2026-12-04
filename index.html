@@ -2,399 +2,769 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mascot Coin Collector 🌟 เกมสะสมมาสคอต</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mascot Subway Runner 🏃‍♀️✨</title>
     <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
             user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
         body {
             font-family: 'Mali', cursive;
-            background: linear-gradient(135deg, #ffe6f2 0%, #ffd1dc 50%, #e0f7fa 100%);
             margin: 0;
-            padding: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #ffe6f2 0%, #ffd6e7 50%, #e0f7fa 100%);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            color: #4a4a4a;
-            overflow-x: hidden;
+            color: #4a3540;
         }
-        .header {
-            background: rgba(255, 255, 255, 0.9);
-            padding: 15px 30px;
-            border-radius: 50px;
-            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.25);
-            border: 3px solid #ff80ab;
-            text-align: center;
-            margin-bottom: 20px;
+        .top-bar {
             width: 100%;
-            max-width: 900px;
+            max-width: 980px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 3px solid #ff80ab;
+            border-radius: 25px;
+            padding: 12px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.2);
+            margin-bottom: 15px;
         }
-        .coin-display {
-            font-size: 28px;
-            font-weight: 700;
-            color: #ff9800;
-            text-shadow: 1px 1px 0px #fff;
+        .stats-group {
             display: flex;
+            gap: 20px;
             align-items: center;
-            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
         }
-        .upgrade-btn {
-            background: linear-gradient(45deg, #ff4081, #ff80ab);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 25px;
+        .coin-badge {
+            color: #ef6c00;
+            background: #fff8e1;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 2px solid #ffcc80;
+        }
+        .score-badge {
+            color: #c2185b;
+            background: #fce4ec;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 2px solid #f48fb1;
+        }
+        .btn {
             font-family: 'Mali', cursive;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
             font-size: 16px;
             font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 4px 10px rgba(255, 64, 129, 0.4);
-            transition: transform 0.1s;
+            transition: transform 0.1s, opacity 0.2s;
         }
-        .upgrade-btn:active {
+        .btn:active {
             transform: scale(0.95);
         }
-        .upgrade-btn:disabled {
-            background: #ccc;
-            box-shadow: none;
-            cursor: not-allowed;
+        .btn-start {
+            background: linear-gradient(45deg, #ff4081, #ff80ab);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 64, 129, 0.35);
         }
-        .main-container {
-            display: grid;
-            grid-template-columns: 1fr 1.5fr;
-            gap: 20px;
+        .layout {
             width: 100%;
-            max-width: 900px;
+            max-width: 980px;
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 20px;
+            align-items: start;
         }
-        @media (max-width: 768px) {
-            .main-container {
+        @media (max-width: 820px) {
+            .layout {
                 grid-template-columns: 1fr;
             }
         }
-        .click-zone {
-            background: white;
-            border-radius: 30px;
-            padding: 30px;
-            text-align: center;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        .game-panel {
+            background: #fff;
+            border-radius: 28px;
+            padding: 16px;
             border: 4px dashed #ff99cc;
+            box-shadow: 0 12px 28px rgba(255, 105, 180, 0.2);
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-            min-height: 380px;
         }
-        .active-mascot-img {
-            width: 180px;
-            height: 180px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 5px solid #ff66a3;
-            box-shadow: 0 8px 20px rgba(255, 102, 163, 0.3);
-            cursor: pointer;
-            transition: transform 0.1s;
-            background: #fff0f5;
+        canvas {
+            width: 100%;
+            max-width: 480px;
+            height: 540px;
+            border-radius: 20px;
+            background: #2b2640;
+            display: block;
+            touch-action: none;
+            box-shadow: inset 0 0 25px rgba(0,0,0,0.4);
         }
-        .active-mascot-img:active {
-            transform: scale(0.9);
-        }
-        .click-hint {
-            margin-top: 15px;
-            font-size: 18px;
-            font-weight: 700;
-            color: #d81b60;
-        }
-        .sub-hint {
+        .controls-hint {
+            margin-top: 10px;
             font-size: 14px;
-            color: #888;
+            color: #7b5e6b;
+            text-align: center;
+            line-height: 1.5;
         }
-        .collection-zone {
-            background: white;
-            border-radius: 30px;
-            padding: 25px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        .touch-pad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+            max-width: 480px;
+            margin-top: 10px;
+        }
+        .pad-btn {
+            background: #fff0f6;
+            border: 2px solid #ff99cc;
+            color: #c2185b;
+            border-radius: 14px;
+            padding: 10px 6px;
+            font-family: 'Mali', cursive;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .pad-btn:active {
+            background: #ff80ab;
+            color: #fff;
+        }
+        .collection-panel {
+            background: #fff;
+            border-radius: 28px;
+            padding: 20px;
             border: 3px solid #b2ebf2;
+            box-shadow: 0 12px 28px rgba(0, 131, 143, 0.12);
+        }
+        .collection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
         }
         .collection-title {
-            font-size: 22px;
+            margin: 0;
+            font-size: 20px;
             font-weight: 700;
             color: #00838f;
-            margin-top: 0;
-            margin-bottom: 15px;
-            text-align: center;
         }
-        .grid-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 15px;
-        }
-        .card {
-            background: #f9f9f9;
-            border-radius: 20px;
-            padding: 10px;
-            text-align: center;
-            border: 2px solid #eee;
-            transition: all 0.3s;
-            position: relative;
-        }
-        .card.unlocked {
-            background: #fff0f5;
-            border-color: #ff80ab;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(255, 128, 171, 0.2);
-        }
-        .card.unlocked:hover {
-            transform: translateY(-5px);
-        }
-        .card.selected {
-            border: 3px solid #ff1744;
-            background: #ffe6f0;
-        }
-        .card img {
-            width: 80px;
-            height: 80px;
-            object-fit: cover;
-            border-radius: 15px;
-            filter: grayscale(100%) brightness(30%);
-            transition: filter 0.3s;
-        }
-        .card.unlocked img {
-            filter: none;
-        }
-        .card-name {
+        .unlock-progress {
             font-size: 14px;
             font-weight: 700;
-            margin-top: 8px;
-            color: #555;
+            color: #006064;
+            background: #e0f7fa;
+            padding: 4px 12px;
+            border-radius: 14px;
         }
-        .card-cost {
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        @media (max-width: 480px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .char-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fafafa;
+            border: 2px solid #eee;
+            border-radius: 18px;
+            padding: 10px;
+            transition: all 0.2s;
+        }
+        .char-card.unlocked {
+            background: #fff5f8;
+            border-color: #ff80ab;
+            cursor: pointer;
+        }
+        .char-card.unlocked:hover {
+            transform: translateY(-2px);
+        }
+        .char-card.active {
+            border: 3px solid #ff1744;
+            background: #ffe4ec;
+            box-shadow: 0 4px 12px rgba(255, 23, 68, 0.2);
+        }
+        .char-card img {
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+            object-fit: cover;
+            flex-shrink: 0;
+            filter: grayscale(100%) brightness(35%);
+            background: #eee;
+        }
+        .char-card.unlocked img {
+            filter: none;
+        }
+        .char-info {
+            text-align: left;
+            overflow: hidden;
+        }
+        .char-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #444;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .char-req {
             font-size: 12px;
             font-weight: 600;
-            color: #ff9800;
-            margin-top: 4px;
+            margin-top: 2px;
+            color: #ef6c00;
         }
-        .card.unlocked .card-cost {
-            color: #4caf50;
-        }
-        .floating-text {
-            position: absolute;
-            font-weight: 700;
-            color: #ff9800;
-            font-size: 22px;
-            pointer-events: none;
-            animation: floatUp 0.8s ease-out forwards;
-            text-shadow: 1px 1px 0 #fff;
-            z-index: 100;
-        }
-        @keyframes floatUp {
-            0% { opacity: 1; transform: translateY(0) scale(1); }
-            100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
-        }
-        .falling-coin {
-            position: absolute;
-            top: -40px;
-            font-size: 30px;
-            cursor: pointer;
-            animation: fallDown 3s linear forwards;
-            z-index: 50;
-        }
-        @keyframes fallDown {
-            to { transform: translateY(420px) rotate(360deg); }
+        .char-card.unlocked .char-req {
+            color: #2e7d32;
         }
         .toast {
             position: fixed;
             bottom: 20px;
-            background: #4caf50;
-            color: white;
-            padding: 12px 25px;
+            left: 50%;
+            transform: translate(-50%, 120px);
+            background: linear-gradient(45deg, #ff4081, #ff79b0);
+            color: #fff;
+            padding: 12px 24px;
             border-radius: 30px;
             font-weight: 700;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-            transform: translateY(100px);
-            transition: transform 0.3s;
-            z-index: 1000;
+            font-size: 16px;
+            box-shadow: 0 8px 20px rgba(255, 64, 129, 0.35);
+            transition: transform 0.3s ease;
+            z-index: 999;
+            text-align: center;
         }
         .toast.show {
-            transform: translateY(0);
+            transform: translate(-50%, 0);
         }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <div class="coin-display">
-            🪙 <span id="coinCount">0</span> เหรียญ
+    <div class="top-bar">
+        <div class="stats-group">
+            <div class="coin-badge">🪙 <span id="coinsText">0</span> เหรียญ</div>
+            <div class="score-badge">🏃 ระยะทาง: <span id="distanceText">0</span> m</div>
         </div>
-        <div>
-            <button class="upgrade-btn" id="upgradeBtn" onclick="buyUpgrade()">
-                ⚡ อัปเกรดพลังคลิก (Lv.<span id="clickLevel">1</span>) - 500 🪙
-            </button>
+        <button class="btn btn-start" id="startBtn" onclick="startGame()">เริ่มวิ่งเลย!</button>
+    </div>
+
+    <div class="layout">
+        <div class="game-panel">
+            <canvas id="gameCanvas" width="480" height="540"></canvas>
+            <div class="controls-hint">
+                <strong>วิธีเล่น:</strong> กด <b>← / →</b> หรือ <b>A / D</b> เปลี่ยนเลน • กด <b>↑ / W / Space</b> กระโดด • กด <b>↓ / S</b> สไลด์ (หรือปัดนิ้วบนหน้าจอ)
+            </div>
+            <div class="touch-pad">
+                <button class="pad-btn" onclick="moveLeft()">⬅️ ซ้าย</button>
+                <button class="pad-btn" onclick="jump()">⬆️ กระโดด</button>
+                <button class="pad-btn" onclick="slide()">⬇️ สไลด์</button>
+                <button class="pad-btn" onclick="moveRight()">➡️ ขวา</button>
+            </div>
+        </div>
+
+        <div class="collection-panel">
+            <div class="collection-header">
+                <h2 class="collection-title">🌟 สมุดปลดล็อกมาสคอต</h2>
+                <div class="unlock-progress" id="unlockCountText">0 / 8 ตัว</div>
+            </div>
+            <div class="cards-grid" id="cardsGrid"></div>
         </div>
     </div>
 
-    <div class="main-container">
-        <!-- โซนคลิกเก็บเหรียญ -->
-        <div class="click-zone" id="clickZone">
-            <img src="polcasan.jpg" id="mainMascotImg" class="active-mascot-img" onclick="clickCoin(event)" onerror="this.src='https://via.placeholder.com/180/ffb6c1/ffffff?text=Click+Me!'">
-            <div class="click-hint" id="activeMascotName">กดที่ตัวมาสคอตเพื่อเก็บเหรียญ!</div>
-            <div class="sub-hint">ได้รับ +<span id="coinPerClick">100</span> เหรียญต่อการกด (กดเหรียญที่ตกลงมาได้โบนัส x5!)</div>
-        </div>
-
-        <!-- โซนสมุดสะสมตัวละคร -->
-        <div class="collection-zone">
-            <h2 class="collection-title">🎀 สมุดสะสมมาสคอต (8 ตัว) 🎀</h2>
-            <div class="grid-cards" id="cardsContainer"></div>
-        </div>
-    </div>
-
-    <div class="toast" id="toast">🎉 ปลดล็อกตัวละครใหม่แล้ว!</div>
+    <div class="toast" id="toast">🎉 ปลดล็อกตัวละครใหม่!</div>
 
     <script>
-        // ข้อมูลตัวละครเรียงตามจำนวนเหรียญที่ปลดล็อก
-        const characters = [
-            { id: 1, name: "โพก้าซัง", cost: 2000, img: "polcasan.jpg", unlocked: false },
-            { id: 2, name: "ลูกคุณหนู", cost: 4000, img: "lookkhunnoo.jpg", unlocked: false },
-            { id: 3, name: "เพิ่มพูน", cost: 6000, img: "permpoon.jpg", unlocked: false },
-            { id: 4, name: "เร็กซ่า", cost: 8000, img: "rexa.jpg", unlocked: false },
-            { id: 5, name: "น้องนุ่ง", cost: 8000, img: "nongnoong.jpg", unlocked: false },
-            { id: 6, name: "อโวเชี่ยน", cost: 20000, img: "avocian.jpg", unlocked: false },
-            { id: 7, name: "เมต้า", cost: 40000, img: "meta.jpg", unlocked: false },
-            { id: 8, name: "เวสลีย์", cost: 60000, img: "wesley.jpg", unlocked: false }
+        const CHAR_CONFIG = [
+            { id: 'polcasan', name: 'โพก้าซัง', coins: 2000, file: 'polcasan.jpg' },
+            { id: 'lookkhunnoo', name: 'ลูกคุณหนู', coins: 4000, file: 'lookkhunnoo.jpg' },
+            { id: 'permpoon', name: 'เพิ่มพูน', coins: 6000, file: 'permpoon.jpg' },
+            { id: 'rexa', name: 'เร็กซ่า', coins: 8000, file: 'rexa.jpg' },
+            { id: 'nongnoong', name: 'น้องนุ่ง', coins: 8000, file: 'nongnoong.jpg' },
+            { id: 'avocian', name: 'อโวเชี่ยน', coins: 20000, file: 'avocian.jpg' },
+            { id: 'meta', name: 'เมต้า', coins: 40000, file: 'meta.jpg' },
+            { id: 'wesley', name: 'เวสลีย์', coins: 60000, file: 'wesley.jpg' }
         ];
 
-        let coins = 0;
-        let clickPower = 100;
-        let clickLevel = 1;
-        let upgradeCost = 500;
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const LANES = [90, 240, 390];
+        const GROUND_Y = 445;
+
+        let totalCoins = 0;
+        let distance = 0;
+        let gameState = 'ready'; // 'ready', 'playing', 'gameover'
         let selectedCharId = null;
+        let unlockedIds = new Set();
 
-        function updateUI() {
-            document.getElementById('coinCount').innerText = coins.toLocaleString();
-            document.getElementById('coinPerClick').innerText = clickPower.toLocaleString();
-            document.getElementById('clickLevel').innerText = clickLevel;
-            
-            const upgBtn = document.getElementById('upgradeBtn');
-            upgBtn.innerText = `⚡ อัปเกรดพลังคลิก (Lv.${clickLevel}) - ${upgradeCost.toLocaleString()} 🪙`;
-            upgBtn.disabled = coins < upgradeCost;
+        const loadedImages = {};
+        CHAR_CONFIG.forEach(c => {
+            const img = new Image();
+            img.src = c.file;
+            loadedImages[c.id] = img;
+        });
 
-            checkUnlocks();
-            renderCards();
+        const player = {
+            lane: 1,
+            x: LANES[1],
+            y: GROUND_Y,
+            vy: 0,
+            isJumping: false,
+            slideTimer: 0,
+            radius: 34
+        };
+
+        let obstacles = [];
+        let coinsList = [];
+        let speed = 6.5;
+        let spawnTimer = 0;
+        let roadScroll = 0;
+
+        function updateTopUI() {
+            document.getElementById('coinsText').innerText = totalCoins.toLocaleString();
+            document.getElementById('distanceText').innerText = Math.floor(distance).toLocaleString();
+            document.getElementById('unlockCountText').innerText = `${unlockedIds.size} / ${CHAR_CONFIG.length} ตัว`;
         }
 
-        function clickCoin(event) {
-            addCoins(clickPower, event.clientX, event.clientY);
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.add('show');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2800);
         }
 
-        function addCoins(amount, x, y) {
-            coins += amount;
-            createFloatingText(`+${amount.toLocaleString()}`, x, y);
-            updateUI();
-        }
-
-        function createFloatingText(text, x, y) {
-            const el = document.createElement('div');
-            el.className = 'floating-text';
-            el.innerText = text;
-            el.style.left = (x - 20) + 'px';
-            el.style.top = (y - 20) + 'px';
-            document.body.appendChild(el);
-            setTimeout(() => el.remove(), 800);
-        }
-
-        function buyUpgrade() {
-            if (coins >= upgradeCost) {
-                coins -= upgradeCost;
-                clickLevel++;
-                clickPower += 150;
-                upgradeCost = Math.floor(upgradeCost * 1.6);
-                updateUI();
-            }
-        }
-
-        function checkUnlocks() {
-            let newlyUnlocked = false;
-            characters.forEach(char => {
-                if (!char.unlocked && coins >= char.cost) {
-                    char.unlocked = true;
-                    newlyUnlocked = true;
-                    showToast(`🎉 ปลดล็อก "${char.name}" แล้ว!`);
+        function checkCharacterUnlocks() {
+            let anyNew = false;
+            CHAR_CONFIG.forEach(c => {
+                if (!unlockedIds.has(c.id) && totalCoins >= c.coins) {
+                    unlockedIds.add(c.id);
+                    anyNew = true;
+                    showToast(`🎉 ได้ ${totalCoins.toLocaleString()} เหรียญ ปลดล็อก "${c.name}" แล้ว!`);
                     if (!selectedCharId) {
-                        selectCharacter(char.id);
+                        selectedCharId = c.id;
                     }
                 }
             });
+            if (anyNew) {
+                renderCards();
+            }
+            updateTopUI();
         }
 
         function selectCharacter(id) {
-            const char = characters.find(c => c.id === id);
-            if (char && char.unlocked) {
+            if (unlockedIds.has(id)) {
                 selectedCharId = id;
-                document.getElementById('mainMascotImg').src = char.img;
-                document.getElementById('activeMascotName').innerText = `กำลังเล่นกับ: ${char.name}`;
                 renderCards();
+                const found = CHAR_CONFIG.find(c => c.id === id);
+                if (found) showToast(`✨ เปลี่ยนตัววิ่งเป็น "${found.name}"`);
             }
         }
 
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.innerText = msg;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
-
         function renderCards() {
-            const container = document.getElementById('cardsContainer');
-            container.innerHTML = '';
-
-            characters.forEach(char => {
+            const grid = document.getElementById('cardsGrid');
+            grid.innerHTML = '';
+            CHAR_CONFIG.forEach(c => {
+                const isUnlocked = unlockedIds.has(c.id);
+                const isActive = selectedCharId === c.id;
                 const card = document.createElement('div');
-                card.className = `card ${char.unlocked ? 'unlocked' : ''} ${selectedCharId === char.id ? 'selected' : ''}`;
-                if (char.unlocked) {
-                    card.onclick = () => selectCharacter(char.id);
+                card.className = `char-card ${isUnlocked ? 'unlocked' : ''} ${isActive ? 'active' : ''}`;
+                if (isUnlocked) {
+                    card.onclick = () => selectCharacter(c.id);
                 }
-
                 card.innerHTML = `
-                    <img src="${char.img}" alt="${char.name}" onerror="this.src='https://via.placeholder.com/80/cccccc/ffffff?text=?'">
-                    <div class="card-name">${char.unlocked ? char.name : '???'}</div>
-                    <div class="card-cost">${char.unlocked ? '✅ ปลดล็อกแล้ว' : `🔒 ${char.cost.toLocaleString()} 🪙`}</div>
+                    <img src="${c.file}" alt="${c.name}" onerror="this.style.background='#ffd1dc'">
+                    <div class="char-info">
+                        <div class="char-name">${isUnlocked ? c.name : '???'}</div>
+                        <div class="char-req">${isUnlocked ? '✅ ปลดล็อกแล้ว (กดเลือก)' : `🔒 ${c.coins.toLocaleString()} เหรียญ`}</div>
+                    </div>
                 `;
-                container.appendChild(card);
+                grid.appendChild(card);
             });
         }
 
-        // ระบบสุ่มเหรียญโบนัสตกลงมาให้กด
-        setInterval(() => {
-            const zone = document.getElementById('clickZone');
-            const coin = document.createElement('div');
-            coin.className = 'falling-coin';
-            coin.innerText = '🌟';
-            coin.style.left = Math.random() * (zone.offsetWidth - 40) + 'px';
-            
-            coin.onclick = (e) => {
-                e.stopPropagation();
-                addCoins(clickPower * 5, e.clientX, e.clientY);
-                coin.remove();
-            };
+        function startGame() {
+            obstacles = [];
+            coinsList = [];
+            distance = 0;
+            speed = 6.8;
+            spawnTimer = 30;
+            player.lane = 1;
+            player.x = LANES[1];
+            player.y = GROUND_Y;
+            player.vy = 0;
+            player.isJumping = false;
+            player.slideTimer = 0;
+            gameState = 'playing';
+            document.getElementById('startBtn').innerText = 'เริ่มใหม่อีกครั้ง';
+        }
 
-            zone.appendChild(coin);
-            setTimeout(() => {
-                if (coin.parentNode) coin.remove();
-            }, 3000);
-        }, 2500);
+        function moveLeft() {
+            if (gameState !== 'playing') return;
+            if (player.lane > 0) player.lane--;
+        }
 
-        // เริ่มต้นเกม
-        updateUI();
+        function moveRight() {
+            if (gameState !== 'playing') return;
+            if (player.lane < 2) player.lane++;
+        }
+
+        function jump() {
+            if (gameState !== 'playing') return;
+            if (!player.isJumping && player.slideTimer <= 0) {
+                player.isJumping = true;
+                player.vy = -14.5;
+            }
+        }
+
+        function slide() {
+            if (gameState !== 'playing') return;
+            if (!player.isJumping) {
+                player.slideTimer = 36;
+            } else {
+                player.vy = 12;
+            }
+        }
+
+        function spawnWave() {
+            const lane = Math.floor(Math.random() * 3);
+            const typeRoll = Math.random();
+
+            if (typeRoll < 0.45) {
+                // สิ่งกีดขวางแบบกระโดดข้าม (บล็อกเตี้ย)
+                obstacles.push({
+                    lane,
+                    x: LANES[lane],
+                    y: -50,
+                    w: 64,
+                    h: 44,
+                    kind: 'jump'
+                });
+            } else if (typeRoll < 0.8) {
+                // สิ่งกีดขวางแบบสไลด์ลอด (คานสูงเหนือพื้นเล็กน้อย)
+                obstacles.push({
+                    lane,
+                    x: LANES[lane],
+                    y: -75,
+                    w: 76,
+                    h: 36,
+                    kind: 'slide'
+                });
+            }
+
+            // สร้างแถวเหรียญในเลนที่ว่างหรือเลนอื่นๆ
+            const coinLane = (typeRoll >= 0.8) ? lane : ((lane + 1 + Math.floor(Math.random() * 2)) % 3);
+            for (let i = 0; i < 4; i++) {
+                coinsList.push({
+                    lane: coinLane,
+                    x: LANES[coinLane],
+                    y: -70 - i * 48,
+                    r: 15,
+                    value: 100,
+                    collected: false
+                });
+            }
+        }
+
+        function update() {
+            roadScroll = (roadScroll + speed) % 60;
+
+            if (gameState !== 'playing') return;
+
+            distance += speed * 0.12;
+            speed = Math.min(13.5, 6.8 + distance * 0.0025);
+
+            // เคลื่อนที่สลับเลนอย่างนุ่มนวล
+            const targetX = LANES[player.lane];
+            player.x += (targetX - player.x) * 0.25;
+
+            // ระบบกระโดดและแรงโน้มถ่วง
+            if (player.isJumping) {
+                player.y += player.vy;
+                player.vy += 0.78;
+                if (player.y >= GROUND_Y) {
+                    player.y = GROUND_Y;
+                    player.vy = 0;
+                    player.isJumping = false;
+                }
+            }
+
+            // ระบบสไลด์
+            if (player.slideTimer > 0) {
+                player.slideTimer--;
+            }
+
+            spawnTimer--;
+            if (spawnTimer <= 0) {
+                spawnWave();
+                spawnTimer = Math.max(42, Math.floor(78 - speed * 2.5));
+            }
+
+            // อัปเดตเหรียญ
+            for (let i = coinsList.length - 1; i >= 0; i--) {
+                const c = coinsList[i];
+                c.y += speed;
+
+                const dx = Math.abs(player.x - c.x);
+                const playerCenterY = player.y - (player.slideTimer > 0 ? 18 : 34);
+                const dy = Math.abs(playerCenterY - c.y);
+
+                if (dx < 36 && dy < 38) {
+                    totalCoins += c.value;
+                    coinsList.splice(i, 1);
+                    checkCharacterUnlocks();
+                    continue;
+                }
+
+                if (c.y > canvas.height + 50) {
+                    coinsList.splice(i, 1);
+                }
+            }
+
+            // อัปเดตสิ่งกีดขวางและตรวจจับการชน
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const ob = obstacles[i];
+                ob.y += speed;
+
+                const sameLane = Math.abs(player.x - ob.x) < 38;
+                if (sameLane) {
+                    if (ob.kind === 'jump') {
+                        // ชนถ้าไม่กระโดดสูงพอ
+                        const playerBottom = player.y;
+                        const obTop = ob.y - ob.h / 2;
+                        const obBottom = ob.y + ob.h / 2;
+                        if (playerBottom > obTop + 8 && (player.y - 55) < obBottom) {
+                            gameState = 'gameover';
+                            showToast(`💥 ชนสิ่งกีดขวาง! เก็บได้ ${totalCoins.toLocaleString()} เหรียญ`);
+                        }
+                    } else if (ob.kind === 'slide') {
+                        // ชนถ้าไม่ได้สไลด์และไม่ได้กระโดดข้าม
+                        const obTop = ob.y - ob.h / 2;
+                        const obBottom = ob.y + ob.h / 2;
+                        const playerTop = player.slideTimer > 0 ? player.y - 26 : player.y - 62;
+                        const playerBottom = player.y;
+                        if (playerBottom > obTop && playerTop < obBottom - 6) {
+                            gameState = 'gameover';
+                            showToast(`💥 ชนคาน! ลองกดสไลด์ (↓) ลอดดูนะ`);
+                        }
+                    }
+                }
+
+                if (ob.y > canvas.height + 80) {
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            updateTopUI();
+        }
+
+        function drawTrack() {
+            // พื้นหลังสองข้างทาง
+            ctx.fillStyle = '#362f4f';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // พื้นรางวิ่งหลัก
+            ctx.fillStyle = '#483f6b';
+            ctx.fillRect(25, 0, canvas.width - 50, canvas.height);
+
+            // เส้นแบ่งเลนวิ่ง
+            ctx.strokeStyle = 'rgba(255, 214, 235, 0.35)';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([28, 28]);
+            ctx.lineDashOffset = -roadScroll;
+
+            [165, 315].forEach(lineX => {
+                ctx.beginPath();
+                ctx.moveTo(lineX, 0);
+                ctx.lineTo(lineX, canvas.height);
+                ctx.stroke();
+            });
+            ctx.setLineDash([]);
+        }
+
+        function drawCoins() {
+            coinsList.forEach(c => {
+                ctx.save();
+                ctx.translate(c.x, c.y);
+                ctx.fillStyle = '#ffca28';
+                ctx.beginPath();
+                ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#ff8f00';
+                ctx.stroke();
+
+                ctx.fillStyle = '#fff8e1';
+                ctx.font = 'bold 14px Mali, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('฿', 0, 1);
+                ctx.restore();
+            });
+        }
+
+        function drawObstacles() {
+            obstacles.forEach(ob => {
+                ctx.save();
+                ctx.translate(ob.x, ob.y);
+                if (ob.kind === 'jump') {
+                    // สิ่งกีดขวางเตี้ยให้กระโดดข้าม
+                    ctx.fillStyle = '#ff5252';
+                    ctx.beginPath();
+                    ctx.roundRect(-ob.w / 2, -ob.h / 2, ob.w, ob.h, 10);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffcdd2';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 13px Mali, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('กระโดด', 0, 4);
+                } else {
+                    // คานสูงให้สไลด์ลอด
+                    ctx.fillStyle = '#7e57c2';
+                    ctx.beginPath();
+                    ctx.roundRect(-ob.w / 2, -ob.h / 2, ob.w, ob.h, 10);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ede7f6';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 13px Mali, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('สไลด์', 0, 4);
+                }
+                ctx.restore();
+            });
+        }
+
+        function drawPlayer() {
+            ctx.save();
+            const isSliding = player.slideTimer > 0;
+            const size = isSliding ? 44 : 64;
+            const drawY = isSliding ? player.y - size / 2 - 4 : player.y - size / 2;
+
+            // เงาใต้ตัวละคร
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(player.x, GROUND_Y + 12, 28, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(player.x, drawY + size / 2, size / 2, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+
+            const img = selectedCharId ? loadedImages[selectedCharId] : null;
+            if (img && img.complete && img.naturalWidth > 0) {
+                ctx.drawImage(img, player.x - size / 2, drawY, size, size);
+            } else {
+                ctx.fillStyle = '#ff80ab';
+                ctx.fillRect(player.x - size / 2, drawY, size, size);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 24px Mali, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🏃', player.x, drawY + size / 2 + 2);
+            }
+            ctx.restore();
+
+            // ขอบวงกลมสีชมพูรอบตัวละคร
+            ctx.strokeStyle = '#ff4081';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(player.x, drawY + size / 2, size / 2, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        function drawOverlay() {
+            if (gameState === 'ready') {
+                ctx.fillStyle = 'rgba(25, 20, 40, 0.65)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 26px Mali, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('พร้อมวิ่งสะสมมาสคอตหรือยัง?', canvas.width / 2, canvas.height / 2 - 20);
+                ctx.font = '16px Mali, sans-serif';
+                ctx.fillStyle = '#ffd1e8';
+                ctx.fillText('กดปุ่ม "เริ่มวิ่งเลย!" ด้านบนเพื่อเริ่มเกม', canvas.width / 2, canvas.height / 2 + 18);
+            } else if (gameState === 'gameover') {
+                ctx.fillStyle = 'rgba(40, 15, 30, 0.72)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#ff80ab';
+                ctx.font = 'bold 28px Mali, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('เกมจบแล้ว! 🎀', canvas.width / 2, canvas.height / 2 - 30);
+                ctx.fillStyle = '#fff';
+                ctx.font = '18px Mali, sans-serif';
+                ctx.fillText(`เหรียญสะสม: ${totalCoins.toLocaleString()} เหรียญ`, canvas.width / 2, canvas.height / 2 + 6);
+                ctx.font = '15px Mali, sans-serif';
+                ctx.fillStyle = '#ffe0f0';
+                ctx.fillText('กด "เริ่มใหม่อีกครั้ง" เพื่อเก็บเหรียญต่อได้เลย', canvas.width / 2, canvas.height / 2 + 38);
+            }
+        }
+
+        function loop() {
+            update();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawTrack();
+            drawCoins();
+            drawObstacles();
+            drawPlayer();
+            drawOverlay();
+            requestAnimationFrame(loop);
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowLeft', 'KeyA'].includes(e.code)) { e.preventDefault(); moveLeft(); }
+            else if (['ArrowRight', 'KeyD'].includes(e.code)) { e.preventDefault(); moveRight(); }
+            else if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) { e.preventDefault(); jump(); }
+            else if (['ArrowDown', 'KeyS'].includes(e.code)) { e.preventDefault(); slide(); }
+        });
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        canvas.addEventListener('touchstart', (e) => {
+            const t = e.touches[0];
+            touchStartX = t.clientX;
+            touchStartY = t.clientY;
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', (e) => {
+            const t = e.changedTouches[0];
+            const dx = t.clientX - touchStartX;
+            const dy = t.clientY - touchStartY;
+            if (Math.abs(dx) > Math.abs(dy)) {
+                if (dx > 25) moveRight();
+                else if (dx < -25) moveLeft();
+            } else {
+                if (dy < -25) jump();
+                else if (dy > 25) slide();
+            }
+        }, { passive: true });
+
+        renderCards();
+        updateTopUI();
+        loop();
     </script>
 </body>
 </html>
