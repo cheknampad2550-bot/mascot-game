@@ -2,14 +2,15 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมวิ่งเก็บเหรียญ - สไตล์ GMMTV</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>วิ่งเก็บเหรียญ GMMTV</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: 'Arial', sans-serif;
+            touch-action: manipulation;
         }
 
         body {
@@ -23,137 +24,145 @@
 
         #gameContainer {
             position: relative;
-            width: 900px;
-            height: 600px;
-            border: 4px solid #ffd700;
-            border-radius: 12px;
+            width: 100%;
+            max-width: 480px;
+            height: 85vh;
+            max-height: 800px;
+            border: 3px solid #ffd700;
+            border-radius: 10px;
             overflow: hidden;
-            background: linear-gradient(to bottom, #87ceeb 0%, #e0f6ff 60%, #8b4513 60%, #654321 100%);
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+            background: linear-gradient(to bottom, #87ceeb 0%, #e0f6ff 55%, #8b4513 55%, #654321 100%);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
         }
 
-        /* หน้าจอเริ่มเกม */
+        /* หน้าจอต่างๆ */
         #startScreen, #characterScreen, #gameOverScreen {
             position: absolute;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.85);
+            background: rgba(0,0,0,0.88);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             z-index: 100;
             color: white;
+            padding: 20px;
         }
 
         h1 {
-            font-size: 48px;
+            font-size: clamp(28px, 7vw, 40px);
             color: #ffd700;
-            text-shadow: 3px 3px 6px #000;
-            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 15px;
+            text-align: center;
         }
 
         h2 {
-            font-size: 32px;
+            font-size: clamp(22px, 5vw, 30px);
             color: #ffd700;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
         .btn {
-            padding: 15px 40px;
-            font-size: 22px;
+            padding: 14px 30px;
+            font-size: 18px;
             background: linear-gradient(45deg, #ffd700, #ffed4e);
             color: #1a1a2e;
             border: none;
             border-radius: 50px;
             cursor: pointer;
             font-weight: bold;
-            margin: 10px;
-            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 8px;
+            transition: transform 0.15s;
+            width: 85%;
+            max-width: 300px;
         }
 
-        .btn:hover {
-            transform: scale(1.08);
-            box-shadow: 0 0 20px #ffd700;
+        .btn:active {
+            transform: scale(0.95);
         }
 
         .btn:disabled {
-            background: #666;
-            color: #aaa;
+            background: #555;
+            color: #888;
             cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
         }
 
         .coin-display {
-            font-size: 28px;
+            font-size: 22px;
             color: #ffd700;
-            margin: 15px 0;
+            margin: 12px 0;
         }
 
         /* ตัวเลือกตัวละคร */
         .character-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            margin: 20px;
-            max-width: 800px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 15px 0;
+            max-width: 400px;
+            width: 100%;
         }
 
         .character-card {
-            background: rgba(255,255,255,0.1);
-            border: 2px solid #555;
-            border-radius: 12px;
-            padding: 15px;
+            background: rgba(255,255,255,0.08);
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 12px 8px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s;
         }
 
         .character-card.unlocked {
             border-color: #ffd700;
         }
 
-        .character-card.unlocked:hover {
-            border-color: #ffed4e;
-            background: rgba(255,215,0,0.2);
-            transform: translateY(-5px);
+        .character-card.unlocked:active {
+            transform: scale(0.96);
+            background: rgba(255,215,0,0.15);
         }
 
         .character-card.locked {
-            opacity: 0.5;
+            opacity: 0.45;
             cursor: not-allowed;
         }
 
+        .character-card.selected {
+            border-color: #00ff88;
+            background: rgba(0,255,136,0.1);
+        }
+
         .character-emoji {
-            font-size: 40px;
-            margin-bottom: 8px;
+            font-size: 36px;
+            margin-bottom: 5px;
         }
 
         .char-name {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
         }
 
         .req-coins {
-            font-size: 11px;
+            font-size: 10px;
             color: #ffd700;
-            margin-top: 5px;
+            margin-top: 3px;
         }
 
-        /* แสดงขณะเล่นเกม */
+        /* HUD เกม */
         #hud {
             position: absolute;
-            top: 15px;
-            left: 15px;
-            right: 15px;
+            top: 12px;
+            left: 12px;
+            right: 12px;
             display: flex;
             justify-content: space-between;
             z-index: 10;
-            font-size: 24px;
+            font-size: 18px;
             font-weight: bold;
             color: white;
-            text-shadow: 2px 2px 4px #000;
+            text-shadow: 1px 1px 3px #000;
         }
 
         .hidden {
@@ -163,8 +172,8 @@
         /* สนามวิ่ง */
         .track {
             position: absolute;
-            bottom: 0;
-            height: 180px;
+            bottom: 120px;
+            height: calc(100% - 120px - 45%);
             width: 100%;
             background: #654321;
         }
@@ -173,38 +182,37 @@
             position: absolute;
             top: 0;
             bottom: 0;
-            width: 4px;
+            width: 3px;
             background: #ffd700;
-            opacity: 0.4;
+            opacity: 0.35;
         }
 
         /* ผู้เล่น */
         #player {
             position: absolute;
-            bottom: 180px;
-            width: 50px;
-            height: 60px;
-            font-size: 45px;
+            bottom: 120px;
+            width: 45px;
+            height: 55px;
+            font-size: 40px;
             text-align: center;
-            transition: left 0.15s ease-out;
+            transition: left 0.12s ease-out;
             z-index: 5;
         }
 
-        /* อุปสรรค */
+        /* วัตถุในเกม */
         .obstacle {
             position: absolute;
-            bottom: 180px;
-            font-size: 40px;
+            bottom: 120px;
+            font-size: 36px;
             z-index: 4;
         }
 
-        /* เหรียญ */
         .coin {
             position: absolute;
-            bottom: 180px;
-            font-size: 30px;
+            bottom: 120px;
+            font-size: 28px;
             z-index: 3;
-            animation: spin 1s linear infinite;
+            animation: spin 0.8s linear infinite;
         }
 
         @keyframes spin {
@@ -212,27 +220,44 @@
             to { transform: rotateY(360deg); }
         }
 
-        /* พื้นเคลื่อนที่ */
-        .ground-marker {
-            position: absolute;
-            bottom: 180px;
-            width: 60px;
-            height: 8px;
-            background: #ffd700;
-            opacity: 0.3;
-        }
-
-        /* คำแนะนำ */
-        .controls-hint {
+        /* ปุ่มควบคุมมือถือ */
+        .controls-area {
             position: absolute;
             bottom: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: white;
-            font-size: 14px;
-            background: rgba(0,0,0,0.5);
-            padding: 5px 15px;
-            border-radius: 20px;
+            left: 0;
+            right: 0;
+            height: 110px;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 20;
+        }
+
+        .control-btn {
+            width: 90px;
+            height: 90px;
+            background: rgba(255, 215, 0, 0.25);
+            border: 3px solid #ffd700;
+            border-radius: 50%;
+            font-size: 36px;
+            color: #ffd700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .control-btn:active {
+            background: rgba(255, 215, 0, 0.5);
+            transform: scale(0.92);
+        }
+
+        .hint-text {
+            font-size: 12px;
+            color: #ccc;
+            text-align: center;
+            margin-top: 5px;
         }
     </style>
 </head>
@@ -242,10 +267,10 @@
     <!-- หน้าจอเริ่มเกม -->
     <div id="startScreen">
         <h1>🏃 วิ่งเก็บเหรียญ GMMTV</h1>
-        <p class="coin-display">💰 เหรียญรวมของคุณ: <span id="totalCoins">0</span></p>
+        <p class="coin-display">💰 เหรียญรวม: <span id="totalCoins">0</span></p>
         <button class="btn" onclick="showCharacters()">🎎 เลือกตัวละคร</button>
         <button class="btn" onclick="startGame()">▶️ เริ่มเกม</button>
-        <p style="margin-top:20px; color:#aaa; font-size:14px;">ใช้ ⬅️ ➡️ ย้ายเลน | หลบสิ่งกีดขวาง เก็บเหรียญ</p>
+        <p class="hint-text">👈 แตะปุ่มซ้าย-ขวา หรือใช้ปุ่มลูกศรเลื่อน</p>
     </div>
 
     <!-- หน้าจอเลือกตัวละคร -->
@@ -259,8 +284,8 @@
     <!-- หน้าจอจบเกม -->
     <div id="gameOverScreen" class="hidden">
         <h2>💥 จบเกม!</h2>
-        <p style="font-size:24px; margin:10px 0;">เหรียญที่เก็บได้: <span id="earnedCoins">0</span> 💰</p>
-        <p style="font-size:20px; color:#ffd700;">เหรียญรวมทั้งหมด: <span id="newTotalCoins">0</span></p>
+        <p style="font-size:20px; margin:8px 0;">เก็บได้: <span id="earnedCoins">0</span> 💰</p>
+        <p style="font-size:18px; color:#ffd700; margin-bottom:20px;">รวมทั้งหมด: <span id="newTotalCoins">0</span></p>
         <button class="btn" onclick="startGame()">🔄 เล่นอีกครั้ง</button>
         <button class="btn" onclick="backToStart()">🏠 กลับหน้าหลัก</button>
     </div>
@@ -270,7 +295,7 @@
         <div id="hud">
             <span>💰 <span id="currentCoins">0</span></span>
             <span id="activeChar"></span>
-            <span>🏆 สูงสุด: <span id="highScore">0</span></span>
+            <span>🏆 <span id="highScore">0</span></span>
         </div>
 
         <!-- เลนวิ่ง 3 เลน -->
@@ -281,7 +306,12 @@
 
         <div id="player">🐶</div>
         <div id="objects"></div>
-        <div class="controls-hint">⬅️ ➡️ ย้ายเลน</div>
+
+        <!-- ปุ่มควบคุมมือถือ -->
+        <div class="controls-area">
+            <button class="control-btn" id="btnLeft">◀</button>
+            <button class="control-btn" id="btnRight">▶</button>
+        </div>
     </div>
 </div>
 
@@ -304,19 +334,17 @@ let highScore = parseInt(localStorage.getItem('highScore') || '0');
 let unlockedChars = JSON.parse(localStorage.getItem('unlockedChars') || '["pokasang"]');
 let selectedChar = localStorage.getItem('selectedChar') || 'pokasang';
 
-// ตัวแปรสถานะเกม
 let gameRunning = false;
 let currentCoins = 0;
-let playerLane = 1; // 0=ซ้าย, 1=กลาง, 2=ขวา
-let gameSpeed = 6;
+let playerLane = 1;
+let gameSpeed = 5;
 let gameLoop;
 let spawnTimer;
 let objects = [];
 
-// ตำแหน่งเลน (เปอร์เซ็นต์)
-const lanePositions = ['16.66%', '46.66%', '76.66%'];
+const lanePositions = ['12%', '42%', '72%'];
 
-// ==================== ฟังก์ชันจัดการหน้าจอ ====================
+// ==================== ฟังก์ชันพื้นฐาน ====================
 function updateCoinDisplays() {
     document.getElementById('totalCoins').textContent = totalCoins;
     document.getElementById('charTotalCoins').textContent = totalCoins;
@@ -345,8 +373,8 @@ function renderCharacterList() {
         card.innerHTML = `
             <div class="character-emoji">${char.emoji}</div>
             <div class="char-name">${char.name}</div>
-            ${!isUnlocked ? `<div class="req-coins">🔒 ต้องการ ${char.reqCoins} เหรียญ</div>` : ''}
-            ${selectedChar === char.id ? '<div style="color:#ffd700; font-size:12px;">✓ กำลังใช้งาน</div>' : ''}
+            ${!isUnlocked ? `<div class="req-coins">🔒 ${char.reqCoins}</div>` : ''}
+            ${selectedChar === char.id ? '<div style="color:#00ff88; font-size:11px;">✓ เลือกแล้ว</div>' : ''}
         `;
         
         if (isUnlocked) {
@@ -374,7 +402,7 @@ function checkUnlocks() {
         if (!unlockedChars.includes(char.id) && totalCoins >= char.reqCoins) {
             unlockedChars.push(char.id);
             newUnlock = true;
-            alert(`🎉 ปลดล็อกตัวละครใหม่: ${char.name}!`);
+            setTimeout(() => alert(`🎉 ปลดล็อก: ${char.name}!`), 100);
         }
     });
     if (newUnlock) {
@@ -382,19 +410,24 @@ function checkUnlocks() {
     }
 }
 
+function backToStart() {
+    document.getElementById('gameOverScreen').classList.add('hidden');
+    document.getElementById('gameArea').classList.add('hidden');
+    document.getElementById('startScreen').classList.remove('hidden');
+    updateCoinDisplays();
+}
+
 // ==================== ฟังก์ชันเกม ====================
 function startGame() {
-    // ซ่อนหน้าจออื่นๆ
     document.getElementById('startScreen').classList.add('hidden');
     document.getElementById('characterScreen').classList.add('hidden');
     document.getElementById('gameOverScreen').classList.add('hidden');
     document.getElementById('gameArea').classList.remove('hidden');
     
-    // รีเซ็ตค่า
     gameRunning = true;
     currentCoins = 0;
     playerLane = 1;
-    gameSpeed = 6;
+    gameSpeed = 5;
     objects = [];
     document.getElementById('objects').innerHTML = '';
     updatePlayerPosition();
@@ -404,30 +437,44 @@ function startGame() {
     const char = characters.find(x => x.id === selectedChar);
     document.getElementById('activeChar').textContent = char ? char.name : '';
     
-    // เริ่มลูปเกม
     gameLoop = setInterval(updateGame, 1000/60);
-    spawnTimer = setInterval(spawnObject, 1200);
+    spawnTimer = setInterval(spawnObject, 1300);
 }
 
 function updatePlayerPosition() {
     const player = document.getElementById('player');
     player.style.left = lanePositions[playerLane];
-    player.style.marginLeft = '-25px';
+    player.style.marginLeft = '-22px';
     player.innerHTML = getCurrentCharEmoji();
+}
+
+function moveLeft() {
+    if (!gameRunning) return;
+    if (playerLane > 0) {
+        playerLane--;
+        updatePlayerPosition();
+    }
+}
+
+function moveRight() {
+    if (!gameRunning) return;
+    if (playerLane < 2) {
+        playerLane++;
+        updatePlayerPosition();
+    }
 }
 
 function spawnObject() {
     if (!gameRunning) return;
     
     const lane = Math.floor(Math.random() * 3);
-    const isCoin = Math.random() > 0.35; // 65% เหรียญ, 35% อุปสรรค
+    const isCoin = Math.random() > 0.38;
     
     const obj = document.createElement('div');
     obj.style.left = lanePositions[lane];
-    obj.style.marginLeft = isCoin ? '-15px' : '-20px';
-    obj.style.bottom = '0px';
-    obj.style.position = 'absolute';
-    obj.style.transition = 'none';
+    obj.style.marginLeft = isCoin ? '-14px' : '-18px';
+    obj.dataset.lane = lane;
+    obj.dataset.y = -40;
     
     if (isCoin) {
         obj.className = 'coin';
@@ -440,8 +487,6 @@ function spawnObject() {
         obj.dataset.type = 'obstacle';
     }
     
-    obj.dataset.lane = lane;
-    obj.dataset.y = -50;
     document.getElementById('objects').appendChild(obj);
     objects.push(obj);
 }
@@ -449,32 +494,11 @@ function spawnObject() {
 function updateGame() {
     if (!gameRunning) return;
     
-    // เพิ่มความเร็วเรื่อยๆ
-    gameSpeed += 0.002;
+    gameSpeed += 0.0015;
     
-    // ขยับวัตถุลงมา
     objects.forEach((obj, index) => {
         let y = parseFloat(obj.dataset.y) + gameSpeed;
         obj.dataset.y = y;
-        obj.style.bottom = (220 + y) + 'px';
+        obj.style.bottom = (140 + y) + 'px';
         
-        // ตรวจสอบการชน
-        if (y > 360 && y < 440) {
-            if (parseInt(obj.dataset.lane) === playerLane) {
-                if (obj.dataset.type === 'coin') {
-                    currentCoins++;
-                    document.getElementById('currentCoins').textContent = currentCoins;
-                    obj.remove();
-                    objects.splice(index, 1);
-                    return;
-                } else {
-                    // ชนอุปสรรค → จบเกม
-                    endGame();
-                    return;
-                }
-            }
-        }
-        
-        // ลบวัตถุที่เลยหน้าจอ
-        if (y > 6
-
+        if (y > 
