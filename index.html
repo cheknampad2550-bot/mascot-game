@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mascot Coin Collector 🌟 เกมสะสมมาสคอต</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            font-family: 'Mali', cursive;
+            background: linear-gradient(135deg, #ffe6f2 0%, #ffd1dc 50%, #e0f7fa 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #4a4a4a;
+            overflow-x: hidden;
+        }
+        .header {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.25);
+            border: 3px solid #ff80ab;
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .coin-display {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ff9800;
+            text-shadow: 1px 1px 0px #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .upgrade-btn {
+            background: linear-gradient(45deg, #ff4081, #ff80ab);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-family: 'Mali', cursive;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 64, 129, 0.4);
+            transition: transform 0.1s;
+        }
+        .upgrade-btn:active {
+            transform: scale(0.95);
+        }
+        .upgrade-btn:disabled {
+            background: #ccc;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+        }
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .click-zone {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 4px dashed #ff99cc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 380px;
+        }
+        .active-mascot-img {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 5px solid #ff66a3;
+            box-shadow: 0 8px 20px rgba(255, 102, 163, 0.3);
+            cursor: pointer;
+            transition: transform 0.1s;
+            background: #fff0f5;
+        }
+        .active-mascot-img:active {
+            transform: scale(0.9);
+        }
+        .click-hint {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #d81b60;
+        }
+        .sub-hint {
+            font-size: 14px;
+            color: #888;
+        }
+        .collection-zone {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 3px solid #b2ebf2;
+        }
+        .collection-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #00838f;
+            margin-top: 0;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        .card {
+            background: #f9f9f9;
+            border-radius: 20px;
+            padding: 10px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .card.unlocked {
+            background: #fff0f5;
+            border-color: #ff80ab;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 128, 171, 0.2);
+        }
+        .card.unlocked:hover {
+            transform: translateY(-5px);
+        }
+        .card.selected {
+            border: 3px solid #ff1744;
+            background: #ffe6f0;
+        }
+        .card img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 15px;
+            filter: grayscale(100%) brightness(30%);
+            transition: filter 0.3s;
+        }
+        .card.unlocked img {
+            filter: none;
+        }
+        .card-name {
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 8px;
+            color: #555;
+        }
+        .card-cost {
+            font-size: 12px;
+            font-weight: 600;
+            color: #ff9800;
+            margin-top: 4px;
+        }
+        .card.unlocked .card-cost {
+            color: #4caf50;
+        }
+        .floating-text {
+            position: absolute;
+            font-weight: 700;
+            color: #ff9800;
+            font-size: 22px;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+            text-shadow: 1px 1px 0 #fff;
+            z-index: 100;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
+        }
+        .falling-coin {
+            position: absolute;
+            top: -40px;
+            font-size: 30px;
+            cursor: pointer;
+            animation: fallDown 3s linear forwards;
+            z-index: 50;
+        }
+        @keyframes fallDown {
+            to { transform: translateY(420px) rotate(360deg); }
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateY(100px);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+        .toast.show {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="coin-display">
+            🪙 <span id="coinCount">0</span> เหรียญ
+        </div>
+        <div>
+            <button class="upgrade-btn" id="upgradeBtn" onclick="buyUpgrade()">
+                ⚡ อัปเกรดพลังคลิก (Lv.<span id="clickLevel">1</span>) - 500 🪙
+            </button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- โซนคลิกเก็บเหรียญ -->
+        <div class="click-zone" id="clickZone">
+            <img src="polcasan.jpg" id="mainMascotImg" class="active-mascot-img" onclick="clickCoin(event)" onerror="this.src='https://via.placeholder.com/180/ffb6c1/ffffff?text=Click+Me!'">
+            <div class="click-hint" id="activeMascotName">กดที่ตัวมาสคอตเพื่อเก็บเหรียญ!</div>
+            <div class="sub-hint">ได้รับ +<span id="coinPerClick">100</span> เหรียญต่อการกด (กดเหรียญที่ตกลงมาได้โบนัส x5!)</div>
+        </div>
+
+        <!-- โซนสมุดสะสมตัวละคร -->
+        <div class="collection-zone">
+            <h2 class="collection-title">🎀 สมุดสะสมมาสคอต (8 ตัว) 🎀</h2>
+            <div class="grid-cards" id="cardsContainer"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">🎉 ปลดล็อกตัวละครใหม่แล้ว!</div>
+
+    <script>
+        // ข้อมูลตัวละครเรียงตามจำนวนเหรียญที่ปลดล็อก
+        const characters = [
+            { id: 1, name: "โพก้าซัง", cost: 2000, img: "polcasan.jpg", unlocked: false },
+            { id: 2, name: "ลูกคุณหนู", cost: 4000, img: "lookkhunnoo.jpg", unlocked: false },
+            { id: 3, name: "เพิ่มพูน", cost: 6000, img: "permpoon.jpg", unlocked: false },
+            { id: 4, name: "เร็กซ่า", cost: 8000, img: "rexa.jpg", unlocked: false },
+            { id: 5, name: "น้องนุ่ง", cost: 8000, img: "nongnoong.jpg", unlocked: false },
+            { id: 6, name: "อโวเชี่ยน", cost: 20000, img: "avocian.jpg", unlocked: false },
+            { id: 7, name: "เมต้า", cost: 40000, img: "meta.jpg", unlocked: false },
+            { id: 8, name: "เวสลีย์", cost: 60000, img: "wesley.jpg", unlocked: false }
+        ];
+
+        let coins = 0;
+        let clickPower = 100;
+        let clickLevel = 1;
+        let upgradeCost = 500;
+        let selectedCharId = null;
+
+        function updateUI() {
+            document.getElementById('coinCount').innerText = coins.toLocaleString();
+            document.getElementById('coinPerClick').innerText = clickPower.toLocaleString();
+            document.getElementById('clickLevel').innerText = clickLevel;
+            
+            const upgBtn = document.getElementById('upgradeBtn');
+            upgBtn.innerText = `⚡ อัปเกรดพลังคลิก (Lv.${clickLevel}) - ${upgradeCost.toLocaleString()} 🪙`;
+            upgBtn.disabled = coins < upgradeCost;
+
+            checkUnlocks();
+            renderCards();
+        }
+
+        function clickCoin(event) {
+            addCoins(clickPower, event.clientX, event.clientY);
+        }
+
+        function addCoins(amount, x, y) {
+            coins += amount;
+            createFloatingText(`+${amount.toLocaleString()}`, x, y);
+            updateUI();
+        }
+
+        function createFloatingText(text, x, y) {
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.innerText = text;
+            el.style.left = (x - 20) + 'px';
+            el.style.top = (y - 20) + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+
+        function buyUpgrade() {
+            if (coins >= upgradeCost) {
+                coins -= upgradeCost;
+                clickLevel++;
+                clickPower += 150;
+                upgradeCost = Math.floor(upgradeCost * 1.6);
+                updateUI();
+            }
+        }
+
+        function checkUnlocks() {
+            let newlyUnlocked = false;
+            characters.forEach(char => {
+                if (!char.unlocked && coins >= char.cost) {
+                    char.unlocked = true;
+                    newlyUnlocked = true;
+                    showToast(`🎉 ปลดล็อก "${char.name}" แล้ว!`);
+                    if (!selectedCharId) {
+                        selectCharacter(char.id);
+                    }
+                }
+            });
+        }
+
+        function selectCharacter(id) {
+            const char = characters.find(c => c.id === id);
+            if (char && char.unlocked) {
+                selectedCharId = id;
+                document.getElementById('mainMascotImg').src = char.img;
+                document.getElementById('activeMascotName').innerText = `กำลังเล่นกับ: ${char.name}`;
+                renderCards();
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cardsContainer');
+            container.innerHTML = '';
+
+            characters.forEach(char => {
+                const card = document.createElement('div');
+                card.className = `card ${char.unlocked ? 'unlocked' : ''} ${selectedCharId === char.id ? 'selected' : ''}`;
+                if (char.unlocked) {
+                    card.onclick = () => selectCharacter(char.id);
+                }
+
+                card.innerHTML = `
+                    <img src="${char.img}" alt="${char.name}" onerror="this.src='https://via.placeholder.com/80/cccccc/ffffff?text=?'">
+                    <div class="card-name">${char.unlocked ? char.name : '???'}</div>
+                    <div class="card-cost">${char.unlocked ? '✅ ปลดล็อกแล้ว' : `🔒 ${char.cost.toLocaleString()} 🪙`}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // ระบบสุ่มเหรียญโบนัสตกลงมาให้กด
+        setInterval(() => {
+            const zone = document.getElementById('clickZone');
+            const coin = document.createElement('div');
+            coin.className = 'falling-coin';
+            coin.innerText = '🌟';
+            coin.style.left = Math.random() * (zone.offsetWidth - 40) + 'px';
+            
+            coin.onclick = (e) => {
+                e.stopPropagation();
+                addCoins(clickPower * 5, e.clientX, e.clientY);
+                coin.remove();
+            };
+
+            zone.appendChild(coin);
+            setTimeout(() => {
+                if (coin.parentNode) coin.remove();
+            }, 3000);
+        }, 2500);
+
+        // เริ่มต้นเกม
+        updateUI();
+    </script>
+</body>
+</html>
